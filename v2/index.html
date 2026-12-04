@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Breath Toolkit - 5 Ratios</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ring:clamp(200px,68vw,320px);--core:calc(var(--ring)*0.65)}
+html{font-size:clamp(14px,3.8vw,17px)}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1e2e;color:#fff;min-height:100dvh}
+header{padding:clamp(14px,4vw,24px) clamp(14px,4vw,22px) 4px;text-align:center;max-width:640px;margin:0 auto;width:100%}
+h1{font-size:clamp(1.15rem,5.2vw,1.55rem);margin:0;line-height:1.25}
+p.sub{color:#b8c9d9;font-size:clamp(.82rem,3.4vw,.95rem);margin:8px 0 0;line-height:1.45}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none;max-width:640px;margin:0 auto;width:100%}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid #2a415a;background:#172a3d;color:#dbe9f5;padding:9px 13px;border-radius:999px;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.tab.active{background:#7dd3c0;color:#06281f;border-color:#7dd3c0;font-weight:700}
+.card{margin:14px auto;background:#16293c;border:1px solid #29435e;border-radius:20px;padding:clamp(14px,4vw,20px);text-align:center;max-width:640px;width:calc(100% - 28px)}
+.badge{display:inline-block;background:#1e3a52;color:#9ad9ff;font-size:.75rem;padding:5px 10px;border-radius:999px;font-weight:700;letter-spacing:.3px}
+h2{font-size:clamp(1.1rem,5vw,1.35rem);margin:10px 0 4px;line-height:1.3}
+.desc{color:#b8c9d9;font-size:.9rem;line-height:1.5;margin:0}
+.stage{height:clamp(270px,78vw,370px);display:flex;align-items:center;justify-content:center;position:relative;overflow:visible}
+.ring{width:var(--ring);height:var(--ring);border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.spin-group{position:absolute;inset:0;will-change:transform}
+.ring-outer{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(125,211,192,.45)}
+.orbit-notch{position:absolute;width:10px;height:10px;border-radius:50%;background:#7dd3c0;top:-5px;left:50%;margin-left:-5px;box-shadow:0 0 12px #7dd3c0}
+.dot-orbit{position:absolute;inset:0;pointer-events:none;z-index:5}
+.dot{position:absolute;width:26px;height:26px;border-radius:50%;background:#ffcc00;border:3px solid #fff;box-shadow:0 0 0 3px rgba(255,204,0,.35),0 0 22px #ffcc00;top:-13px;left:50%;margin-left:-13px}
+.core{width:var(--core);height:var(--core);border-radius:50%;background:radial-gradient(circle at 35% 30%,#a7f3d0,#2dd4bf 60%,#0ea5a0);display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:8px;position:relative;z-index:2}
+#phase{font-size:clamp(1.25rem,5.5vw,1.7rem);font-weight:800;letter-spacing:.5px}
+#count{font-size:clamp(2rem,9vw,2.9rem);font-weight:800;line-height:1}
+#next{font-size:.72rem;color:#e0f2f1;margin-top:4px;padding:0 8px;line-height:1.4}
+.progress{height:6px;background:#243a4e;border-radius:99px;overflow:hidden;margin:6px 2px 0}
+#bar{height:100%;width:0%;background:#7dd3c0;border-radius:99px}
+.controls{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
+button{border:0;border-radius:14px;padding:13px 18px;font-weight:700;font-size:.95rem;cursor:pointer}
+#startBtn{background:#7dd3c0;color:#06281f;flex:1;max-width:240px}
+#resetBtn{background:#263f56;color:#fff}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;color:#b8c9d9;padding:4px 2px;flex-wrap:wrap}
+.toggles{display:flex;gap:8px;justify-content:center;margin:10px 0 2px;flex-wrap:wrap}
+.toggle{font-size:.78rem;background:#1e354b;border:1px solid #2a415a;color:#dbe9f5;padding:7px 11px;border-radius:999px;cursor:pointer}
+.toggle.on{background:#ffd166;color:#3a2400;border-color:#ffd166;font-weight:700}
+.steps{display:flex;gap:8px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.step{font-size:.75rem;background:#0f2233;border:1px solid #29435e;padding:6px 9px;border-radius:999px;color:#cfe3f2}
+.step b{color:#fff}
+.how{margin:14px auto 22px;background:#fff;color:#16293c;border-radius:18px;padding:16px;max-width:640px;width:calc(100% - 28px)}
+.how h3{margin:0 0 8px;font-size:1rem}.how ol{margin:0;padding-left:18px;font-size:.9rem;line-height:1.6}
+.how li{margin:4px 0}.small{font-size:.75rem;color:#5b6b7a;margin-top:10px;line-height:1.5}
+.wake{font-size:.75rem;color:#8fb8d8;text-align:center;margin:2px 0 18px;padding:0 12px}
+@media (max-width:360px){:root{--ring:clamp(180px,72vw,240px)} .card{width:calc(100% - 16px)} .how{width:calc(100% - 16px)} .controls{flex-direction:column} #startBtn{max-width:none} #resetBtn{width:100%}}
+@media (min-width:600px){:root{--ring:320px} .stage{height:370px}}
+@media (max-height:500px) and (orientation:landscape){:root{--ring:clamp(160px,38vh,220px)} .stage{height:calc(var(--ring) + 30px)} header{padding-top:8px} h1{font-size:1.1rem}}
+</style></head><body>
+<header><h1>Breath Toolkit<br>5 Ratios = Remote Control for Your Brain</h1><p class="sub">From @theindianyogi__ carousel - Sit tall, shoulders relaxed, breathe through nose</p></header>
+<div class="tabs" id="tabs"></div>
+<div class="card">
+<div><span class="badge" id="badge">FOR DEEP SLEEP</span></div>
+<h2 id="title">4-7-8 Breathing</h2><p class="desc" id="desc">Slows heart rate and signals the brain to shut down.</p>
+<div class="steps" id="steps"></div>
+<div class="stage"><div class="ring"><div class="spin-group" id="spinGroup"><div class="ring-outer" id="ringOuter"><div class="orbit-notch"></div></div><div class="dot-orbit"><div class="dot" id="dot"></div></div></div><div class="core" id="core"><div id="phase">Ready</div><div id="count">-</div><div id="next">Tap Start to begin</div></div></div></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="meta"><span id="cycleLabel">Cycle 1 of 4</span><span id="timeLabel">Total 19s per cycle</span></div>
+<div class="controls"><button id="startBtn">Start</button><button id="resetBtn">Reset</button></div>
+<div class="toggles"><button class="toggle on" id="soundBtn">Sound: On</button><button class="toggle on" id="wakeBtn">Keep screen awake: On</button><button class="toggle" id="vibeBtn">Vibration: Off</button></div>
+<p class="wake" id="wakeStatus">Screen will stay awake while a session runs.</p>
+</div>
+<div class="how"><h3>How to practice</h3><ol><li>Sit comfortably, feet grounded.</li><li>Follow the circle: it grows as you inhale, holds still, then shrinks as you exhale. The yellow dot travels around the outer circle.</li><li>Do 4 cycles, then breathe normally for 30 seconds. Stop if dizzy or uncomfortable.</li></ol><p class="small">Gentle wellness practice, not medical treatment. If you have asthma, low blood pressure, heart or lung conditions, are pregnant, or feel unwell, breathe normally and check with a clinician before doing long holds.</p></div>
+<script>
+const TECHNIQUES=[
+{id:'478',label:'4-7-8 Sleep',badge:'FOR DEEP SLEEP',title:'4-7-8 Breathing',desc:'Slows heart rate and signals the brain to shut down for sleep.',steps:[['Inhale',4],['Hold',7],['Exhale',8]]},
+{id:'box',label:'Box Focus',badge:'FOR FOCUS',title:'4-4-4-4 Box Breathing',desc:'Steadies nerves under pressure. Equal sides, equal calm.',steps:[['Inhale',4],['Hold',4],['Exhale',4],['Hold',4]]},
+{id:'55',label:'5-5 Balance',badge:'FOR BALANCE',title:'5-5 Breathing',desc:'Smooth rhythm between heart and lungs for all-day calm.',steps:[['Inhale',5],['Exhale',5]]},
+{id:'336',label:'3-3-6 Anxiety',badge:'FOR FAST ANXIETY DROP',title:'3-3-6 Breathing',desc:'Longer exhale helps quiet tension quickly.',steps:[['Inhale',3],['Hold',3],['Exhale',6]]},
+{id:'24',label:'2-4 Beginner',badge:'FOR BEGINNER INSTANT CALM',title:'2-4 Breathing',desc:'Simplest starting point. No holds. Anytime, anywhere.',steps:[['Inhale',2],['Exhale',4]]}
+];
+let current=0, running=false, raf=null, phaseIdx=0, phaseStart=0, cycle=1, totalCycles=4, lastSecond=-1;
+let soundOn=true, vibeOn=false, wakeOn=true, wakeLock=null;
+const tabsEl=document.getElementById('tabs');
+TECHNIQUES.forEach((t,i)=>{let b=document.createElement('button');b.className='tab'+(i===0?' active':'');b.textContent=t.label;b.onclick=()=>select(i);tabsEl.appendChild(b);});
+function select(i){current=i;document.querySelectorAll('.tab').forEach((el,idx)=>el.classList.toggle('active',idx===i));let t=TECHNIQUES[i];document.getElementById('badge').textContent=t.badge;document.getElementById('title').textContent=t.title;document.getElementById('desc').textContent=t.desc;document.getElementById('steps').innerHTML=t.steps.map(s=>'<span class="step"><b>'+s[0]+'</b> '+s[1]+'s</span>').join('');let total=t.steps.reduce((a,s)=>a+s[1],0);document.getElementById('timeLabel').textContent='Total '+total+'s per cycle';reset();}
+function totalDur(){return TECHNIQUES[current].steps.reduce((a,s)=>a+s[1],0)}
+function beep(freq,dur){if(!soundOn)return;try{let ctx=window._ac||(window._ac=new (window.AudioContext||window.webkitAudioContext)());let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(0.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.12,ctx.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+dur);o.start();o.stop(ctx.currentTime+dur+0.02);}catch(e){}}
+async function requestWake(){if(!wakeOn||!('wakeLock' in navigator))return;try{wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}
+function releaseWake(){if(wakeLock){wakeLock.release().catch(function(){});wakeLock=null;}}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&running) requestWake();});
+function reset(){running=false;cancelAnimationFrame(raf);phaseIdx=0;cycle=1;lastSecond=-1;document.getElementById('startBtn').textContent='Start';document.getElementById('phase').textContent='Ready';document.getElementById('count').textContent='-';document.getElementById('next').textContent='Tap Start to begin';document.getElementById('bar').style.width='0%';document.getElementById('cycleLabel').textContent='Cycle 1 of '+totalCycles;document.getElementById('core').style.transform='scale(1)';document.getElementById('spinGroup').style.transform='rotate(0deg) scale(1)';releaseWake();}
+function start(){if(running){running=false;cancelAnimationFrame(raf);document.getElementById('startBtn').textContent='Resume';releaseWake();return;}running=true;document.getElementById('startBtn').textContent='Pause';requestWake();phaseStart=performance.now();lastSecond=-1;beep(660,0.15);loop();}
+function loop(){if(!running)return;let t=TECHNIQUES[current];let now=performance.now();let elapsed=(now-phaseStart)/1000;let label=t.steps[phaseIdx][0];let dur=t.steps[phaseIdx][1];let remain=Math.max(0,Math.ceil(dur-elapsed));let progress=elapsed/dur;
+document.getElementById('phase').textContent=label;document.getElementById('count').textContent=remain;document.getElementById('next').textContent='Cycle '+cycle+' of '+totalCycles+' - '+label+' '+dur+'s';
+let scale=1;if(label==='Inhale') scale=1+progress*0.22;if(label==='Exhale') scale=1.22-progress*0.22;if(label==='Hold') scale=1.22;
+document.getElementById('core').style.transform='scale('+scale+')';
+let totalElapsed=((cycle-1)*totalDur())+t.steps.slice(0,phaseIdx).reduce(function(a,s){return a+s[1]},0)+Math.min(elapsed,dur);let totalAll=totalDur()*totalCycles;document.getElementById('bar').style.width=Math.min(100,totalElapsed/totalAll*100)+'%';
+let angle=(totalElapsed/totalDur())*360;
+document.getElementById('spinGroup').style.transform='rotate('+angle+'deg) scale('+scale+')';
+if(remain!==lastSecond){lastSecond=remain;if(remain<=3&&remain>0) beep(520,0.08);}
+if(elapsed>=dur){phaseIdx++;if(phaseIdx>=t.steps.length){phaseIdx=0;cycle++;if(vibeOn&&navigator.vibrate) navigator.vibrate(60);if(cycle>totalCycles){document.getElementById('phase').textContent='Done';document.getElementById('count').textContent='OK';document.getElementById('next').textContent='Breathe normally for 30 seconds';document.getElementById('bar').style.width='100%';running=false;document.getElementById('startBtn').textContent='Start again';beep(880,0.3);releaseWake();return;}document.getElementById('cycleLabel').textContent='Cycle '+cycle+' of '+totalCycles;beep(660,0.15);}phaseStart=now;}
+raf=requestAnimationFrame(loop);}
+document.getElementById('startBtn').onclick=start;document.getElementById('resetBtn').onclick=function(){reset();};
+document.getElementById('soundBtn').onclick=function(e){soundOn=!soundOn;e.target.textContent='Sound: '+(soundOn?'On':'Off');e.target.classList.toggle('on',soundOn);};
+document.getElementById('vibeBtn').onclick=function(e){vibeOn=!vibeOn;e.target.textContent='Vibration: '+(vibeOn?'On':'Off');e.target.classList.toggle('on',vibeOn);};
+document.getElementById('wakeBtn').onclick=function(e){wakeOn=!wakeOn;e.target.textContent='Keep screen awake: '+(wakeOn?'On':'Off');e.target.classList.toggle('on',wakeOn);if(wakeOn&&running)requestWake();else releaseWake();};
+select(0);
+</script></body></html>
