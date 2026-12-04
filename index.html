@@ -4,13 +4,124 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Select a Breathing Exercise</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #07111f;
+      --surface: rgba(18, 34, 54, 0.92);
+      --surface-hover: rgba(27, 48, 73, 0.98);
+      --border: rgba(155, 194, 228, 0.16);
+      --text: #f3f8fc;
+      --muted: #a8bccd;
+      --accent: #7dd3c0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100dvh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: clamp(20px, 5vw, 48px);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.13), transparent 30rem),
+        radial-gradient(circle at 82% 82%, rgba(125, 211, 192, 0.12), transparent 28rem),
+        var(--background);
+    }
+
+    main {
+      width: min(100%, 760px);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 clamp(24px, 5vw, 40px);
+      font-size: clamp(2rem, 7vw, 3.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      font-weight: 700;
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 2.5vw, 20px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      min-width: 0;
+    }
+
+    a {
+      min-height: 150px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(18px, 3vw, 28px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+      color: var(--text);
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      font-weight: 700;
+      line-height: 1.35;
+      text-decoration: none;
+      backdrop-filter: blur(12px);
+      transition: transform 180ms ease, border-color 180ms ease,
+        background 180ms ease, box-shadow 180ms ease;
+    }
+
+    a:hover {
+      transform: translateY(-4px);
+      border-color: rgba(125, 211, 192, 0.55);
+      background: var(--surface-hover);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.32);
+    }
+
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 620px) {
+      body {
+        align-content: center;
+      }
+
+      ul {
+        grid-template-columns: 1fr;
+      }
+
+      a {
+        min-height: 112px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      a {
+        transition: none;
+      }
+    }
+  </style>
 </head>
 <body>
-  <h1>Select a Page</h1>
-  <ul>
-    <li><a href="./v1/index.html">4*4*4*4 Box Breathing</a></li>
-    <li><a href="./v2/index.html">Breath-Toolkit</a></li>
-    <li><a href="./v3/index.html">Breath-Routine-20min</a></li>
-  </ul>
+  <main>
+    <h1>Select a Breathing Exercise</h1>
+    <ul>
+      <li><a href="./v1/index.html">4 × 4 × 4 × 4<br>Box Breathing</a></li>
+      <li><a href="./v2/index.html">Breath Toolkit</a></li>
+      <li><a href="./v3/index.html">20-Minute<br>Breath Routine</a></li>
+    </ul>
+  </main>
 </body>
 </html>
