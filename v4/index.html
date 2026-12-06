@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>8 Stroke Breath Trainer</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0f1e2e;color:#fff;min-height:100dvh;display:flex;justify-content:center;padding:clamp(12px,3vw,24px)}
+.wrap{width:100%;max-width:680px;text-align:center}
+h1{font-size:clamp(24px,6vw,32px);margin:10px 0 4px;line-height:1.15}
+.sub{color:#b8c9d9;font-size:clamp(13px,3.8vw,15px);margin-bottom:18px}
+.stage{background:#16293c;border:1px solid #29435e;border-radius:20px;padding:clamp(16px,4vw,22px);box-shadow:0 18px 40px rgba(0,0,0,.24)}
+.circle-wrap{height:clamp(220px,54vw,300px);display:flex;align-items:center;justify-content:center}
+#circle{width:clamp(150px,42vw,180px);height:clamp(150px,42vw,180px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#a7f3d0,#2dd4bf 60%,#0ea5a0);display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+#count{font-size:44px;font-weight:800;line-height:1}
+#countSmall{font-size:12px;font-weight:700;letter-spacing:1px;margin-top:4px;opacity:.75}
+#phase{font-size:clamp(20px,5.5vw,26px);font-weight:800;margin-top:10px;min-height:32px}
+#instruction{color:#b8c9d9;min-height:44px;font-size:clamp(14px,4vw,16px);line-height:1.4;margin-top:4px}
+.meta{display:flex;justify-content:space-between;gap:10px;margin:16px 0 8px;font-size:14px;font-weight:600}
+.meta div{background:#1e354b;border:1px solid #29435e;border-radius:12px;padding:9px 10px;flex:1;color:#dbe9f5}
+.progress{height:8px;background:#243a4e;border-radius:99px;overflow:hidden;margin:8px 0 16px}
+#bar{height:100%;width:0%;background:#7dd3c0;transition:width .3s linear}
+.duration{background:#1e354b;border:1px solid #29435e;border-radius:14px;padding:14px;margin-bottom:14px;text-align:left}
+.duration label{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin:2px 0 8px}
+.duration label span:last-child{background:#16293c;border-radius:99px;padding:2px 10px;color:#7dd3c0}
+.duration-controls{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:10px}
+.duration-controls button{width:40px;height:36px;border:1px solid #29435e;border-radius:10px;background:#16293c;color:#7dd3c0;font-size:20px;font-weight:800;cursor:pointer}
+.duration input[type=range]{width:100%;accent-color:#7dd3c0}
+.duration small{display:flex;justify-content:space-between;color:#b8c9d9;font-size:11px;margin-top:5px}
+.duration + .duration{margin-top:-2px}
+.controls{display:flex;gap:8px}
+.controls button{flex:1;padding:13px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer}
+#startBtn{background:#7dd3c0;color:#06281f}
+#pauseBtn{background:#263f56;color:#fff}
+#resetBtn{background:#1e354b;border:1px solid #29435e;color:#fff}
+#soundBtn{margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px solid #29435e;background:#1e354b;color:#dbe9f5;font-weight:700;cursor:pointer}
+.how{background:#f8fbff;color:#16293c;border-radius:18px;padding:16px;text-align:left;margin-top:16px}
+.how h2{font-size:17px;margin-bottom:8px}
+.how p,.how li{font-size:14px;line-height:1.55;color:#425466}
+.how ul{padding-left:18px;margin-top:6px}
+.note{font-size:12.5px;color:#8fb8d8;margin-top:12px;line-height:1.5;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid #7dd3c0;outline-offset:3px}
+@media (max-width:360px){body{padding:8px}.stage{padding:14px 10px}.meta{font-size:12px}.controls{flex-direction:column}.controls button{width:100%}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>8 Stroke Breath</h1>
+<p class="sub">For Energy &amp; Stress Release &bull; Kundalini Yoga</p>
+<div class="stage">
+<div class="circle-wrap"><div id="circle"><span id="count">8</span><span id="countSmall">STROKES</span></div></div>
+<div id="phase">Ready</div>
+<div id="instruction">Tap Start. Use the lines below to set inhales and exhale time.</div>
+<div class="meta"><div>Round: <span id="round">0</span></div><div>Time left: <span id="time">05:00</span></div></div>
+<div class="progress"><div id="bar"></div></div>
+<div class="duration">
+<label><span>Duration</span><span id="durationVal">5 min</span></label>
+<div class="duration-controls">
+<button type="button" id="durationMinus" aria-label="Decrease duration">−</button>
+<input type="range" id="durationSlider" min="5" max="30" step="1" value="5" aria-label="Session duration">
+<button type="button" id="durationPlus" aria-label="Increase duration">+</button>
+</div>
+<small><span>5 min</span><span>30 min</span></small>
+</div>
+<div class="duration">
+<label><span>Inhale strokes</span><span id="inhaleVal">8</span></label>
+<div class="duration-controls">
+<button type="button" id="inhaleMinus" aria-label="Decrease inhale strokes">−</button>
+<input type="range" id="inhaleSlider" min="4" max="16" step="1" value="4" aria-label="Inhale strokes">
+<button type="button" id="inhalePlus" aria-label="Increase inhale strokes">+</button>
+</div>
+<small><span>4 strokes</span><span>16 strokes</span></small>
+</div>
+<div class="duration">
+<label><span>Exhale time</span><span id="exhaleVal">4 sec</span></label>
+<div class="duration-controls">
+<button type="button" id="exhaleMinus" aria-label="Decrease exhale time">−</button>
+<input type="range" id="exhaleSlider" min="4" max="16" step="1" value="4" aria-label="Exhale time">
+<button type="button" id="exhalePlus" aria-label="Increase exhale time">+</button>
+</div>
+<small><span>4 sec</span><span>16 sec</span></small>
+</div>
+<div class="controls"><button id="startBtn">Start</button><button id="pauseBtn">Pause</button><button id="resetBtn">Reset</button></div>
+<button id="soundBtn">🔊 Sound: On</button>
+</div>
+<div class="how"><h2>How to do it</h2><p>Sit tall, cross-legged, eyes closed. Keep the sniffs light, not forceful.</p><ul><li><b><span id="howInhale">8</span> equal sniffs in</b> through the nose, one after another, without exhaling. Change it with the Inhale slider.</li><li><b>1 long deep exhale</b> through nose or mouth — at least <span id="howExhale">4</span> seconds. The circle shrinks as you exhale. Change it with the Exhale slider.</li><li>That is 1 round. Rest with normal breathing if you need to.</li></ul></div>
+<p class="note">Stop if you feel dizzy, chest tightness, or breathless that does not settle. If you have asthma, blood pressure, heart or lung conditions, are pregnant, or have panic with breathwork, check with a clinician before practicing.</p>
+</div>
+<script>
+let durationMin=5, totalSec=300, remaining=300, stroke=0, round=0, running=false, phase='ready';
+let inhaleCount=8, exhaleSec=4;
+let timer=null, audioCtx=null, soundOn=true, wakeLock=null, strokeTimeout=null, exhaleAnim=null;
+const circle=document.getElementById('circle'), countEl=document.getElementById('count'), countSmall=document.getElementById('countSmall'),
+ phaseEl=document.getElementById('phase'), instEl=document.getElementById('instruction'),
+ roundEl=document.getElementById('round'), timeEl=document.getElementById('time'), bar=document.getElementById('bar');
+function fmt(s){let m=Math.floor(s/60), sec=s%60; return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');}
+function updateUI(){ timeEl.textContent=fmt(remaining); bar.style.width=((totalSec-remaining)/totalSec*100)+'%'; roundEl.textContent=round; }
+function ensureAudio(){ if(!audioCtx){ try{ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); }
+function tone(f,dur,type,vol,slideTo){ if(!soundOn||!audioCtx) return; const t=audioCtx.currentTime; const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.08); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+dur+0.05); }
+function inhaleSound(){ tone(520,0.35,'sine',0.12,760); }
+function exhaleSound(){ tone(620,Math.max(1,exhaleSec-0.3),'sine',0.10,280); }
+async function requestWake(){ try{ if('wakeLock' in navigator){ wakeLock=await navigator.wakeLock.request('screen'); } }catch(e){} }
+function releaseWake(){ try{ if(wakeLock) wakeLock.release(); wakeLock=null; }catch(e){} }
+function stopExhaleAnim(){ if(exhaleAnim){ cancelAnimationFrame(exhaleAnim); exhaleAnim=null; } }
+function startExhaleAnim(){
+  stopExhaleAnim();
+  const startTime=performance.now(), totalMs=exhaleSec*1000;
+  const fromScale=1.20, toScale=0.72;
+  circle.style.transition='none';
+  function frame(now){
+    let p=Math.min(1,(now-startTime)/totalMs);
+    let eased=p; // linear shrink so seconds match size
+    let scale=fromScale+(toScale-fromScale)*eased;
+    circle.style.transform='scale('+scale+')';
+    let secsLeft=Math.ceil(exhaleSec - (now-startTime)/1000);
+    if(secsLeft<0) secsLeft=0;
+    countEl.textContent=secsLeft;
+    countSmall.textContent='SEC LEFT';
+    phaseEl.textContent='Exhale — '+secsLeft+'s';
+    if(p<1){ exhaleAnim=requestAnimationFrame(frame); }
+  }
+  exhaleAnim=requestAnimationFrame(frame);
+}
+function nextStroke(){
+  stopExhaleAnim();
+  circle.style.transition='transform .55s cubic-bezier(.22,.9,.3,1)';
+  if(stroke<inhaleCount){
+    stroke++; phase='inhale';
+    phaseEl.textContent='Inhale '+stroke+' of '+inhaleCount;
+    instEl.textContent='Small sniff in through the nose — '+stroke+' of '+inhaleCount;
+    countEl.textContent=stroke; countSmall.textContent='STROKES';
+    let scale=0.72+(stroke/inhaleCount)*0.48;
+    circle.style.transform='scale('+scale+')';
+    inhaleSound();
+  } else {
+    phase='exhale';
+    phaseEl.textContent='Exhale — '+exhaleSec+'s';
+    instEl.textContent='One long, deep breath out for '+exhaleSec+' seconds. Watch the circle shrink.';
+    exhaleSound(); stroke=0; round++; updateUI();
+    startExhaleAnim();
+  }
+}
+function tick(){ if(remaining<=0){ finish(); return; } remaining--; updateUI(); }
+function finish(){ clearInterval(timer); clearTimeout(strokeTimeout); stopExhaleAnim(); running=false; document.getElementById('startBtn').textContent='Start'; releaseWake(); phaseEl.textContent='Complete — well done'; instEl.textContent='Breathe normally. Notice how you feel.'; }
+function scheduleNext(delay){ clearTimeout(strokeTimeout); strokeTimeout=setTimeout(()=>{ if(!running) return; nextStroke(); let d=(phase==='exhale')? exhaleSec*1000 : 1100; scheduleNext(d); }, delay); }
+function start(){ ensureAudio(); if(running) return; running=true; document.getElementById('startBtn').textContent='Running…'; requestWake(); if(phase==='ready'||phase==='done'){ stroke=0; nextStroke(); scheduleNext(1100); } else { scheduleNext(1100); } if(timer) clearInterval(timer); timer=setInterval(()=>{ tick(); },1000); }
+function pause(){ running=false; clearInterval(timer); clearTimeout(strokeTimeout); stopExhaleAnim(); document.getElementById('startBtn').textContent='Resume'; releaseWake(); phaseEl.textContent='Paused'; }
+function reset(){ pause(); totalSec=durationMin*60; remaining=totalSec; stroke=0; round=0; phase='ready'; circle.style.transition='transform .55s ease'; circle.style.transform='scale(1)'; countEl.textContent=inhaleCount; countSmall.textContent='STROKES'; phaseEl.textContent='Ready'; instEl.textContent='Tap Start. Use the lines below to set inhales and exhale time.'; document.getElementById('startBtn').textContent='Start'; updateUI(); }
+document.getElementById('startBtn').onclick=start;
+document.getElementById('pauseBtn').onclick=pause;
+document.getElementById('resetBtn').onclick=reset;
+document.getElementById('inhaleSlider').oninput=function(){ inhaleCount=parseInt(this.value); document.getElementById('inhaleVal').textContent=inhaleCount; document.getElementById('howInhale').textContent=inhaleCount; if(!running) countEl.textContent=inhaleCount; };
+document.getElementById('exhaleSlider').oninput=function(){ exhaleSec=parseFloat(this.value); document.getElementById('exhaleVal').textContent=exhaleSec+' sec'; document.getElementById('howExhale').textContent=exhaleSec; };
+function adjustRange(id,amount){
+  const slider=document.getElementById(id);
+  slider.value=Math.max(Number(slider.min),Math.min(Number(slider.max),Number(slider.value)+amount));
+  slider.dispatchEvent(new Event('input',{bubbles:true}));
+}
+document.getElementById('inhaleMinus').onclick=function(){ adjustRange('inhaleSlider',-1); };
+document.getElementById('inhalePlus').onclick=function(){ adjustRange('inhaleSlider',1); };
+document.getElementById('exhaleMinus').onclick=function(){ adjustRange('exhaleSlider',-1); };
+document.getElementById('exhalePlus').onclick=function(){ adjustRange('exhaleSlider',1); };
+document.getElementById('soundBtn').onclick=function(){ soundOn=!soundOn; if(soundOn) ensureAudio(); this.textContent=soundOn?'🔊 Sound: On':'🔇 Sound: Off'; };
+document.getElementById('durationSlider').oninput=function(){
+  durationMin=parseInt(this.value);
+  document.getElementById('durationVal').textContent=durationMin+' min';
+  reset();
+};
+function setDuration(minutes){
+  const slider=document.getElementById('durationSlider');
+  const safeMinutes=Math.max(5,Math.min(30,parseInt(minutes)));
+  slider.value=safeMinutes;
+  durationMin=safeMinutes;
+  document.getElementById('durationVal').textContent=safeMinutes+' min';
+  reset();
+}
+document.getElementById('durationMinus').onclick=function(){ setDuration(durationMin-1); };
+document.getElementById('durationPlus').onclick=function(){ setDuration(durationMin+1); };
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && running) requestWake(); });
+updateUI();
+</script>
+</body>
+</html>
