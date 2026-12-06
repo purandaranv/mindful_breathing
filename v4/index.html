@@ -34,6 +34,7 @@ h1{font-size:clamp(24px,6vw,32px);margin:10px 0 4px;line-height:1.15}
 .controls button{flex:1;padding:13px;border-radius:14px;border:0;font-size:16px;font-weight:700;cursor:pointer}
 #startBtn{background:#7dd3c0;color:#06281f}
 #pauseBtn{background:#263f56;color:#fff}
+#stopBtn{background:#9e4b59;color:#fff}
 #resetBtn{background:#1e354b;border:1px solid #29435e;color:#fff}
 #soundBtn{margin-top:10px;width:100%;padding:11px;border-radius:12px;border:1px solid #29435e;background:#1e354b;color:#dbe9f5;font-weight:700;cursor:pointer}
 .how{background:#f8fbff;color:#16293c;border-radius:18px;padding:16px;text-align:left;margin-top:16px}
@@ -51,7 +52,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7dd3c0;outline-offse
 <h1>8 Stroke Breath</h1>
 <p class="sub">For Energy &amp; Stress Release &bull; Kundalini Yoga</p>
 <div class="stage">
-<div class="circle-wrap"><div id="circle"><span id="count">8</span><span id="countSmall">STROKES</span></div></div>
+<div class="circle-wrap"><div id="circle"><span id="count">4</span><span id="countSmall">STROKES</span></div></div>
 <div id="phase">Ready</div>
 <div id="instruction">Tap Start. Use the lines below to set inhales and exhale time.</div>
 <div class="meta"><div>Round: <span id="round">0</span></div><div>Time left: <span id="time">05:00</span></div></div>
@@ -66,7 +67,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7dd3c0;outline-offse
 <small><span>5 min</span><span>30 min</span></small>
 </div>
 <div class="duration">
-<label><span>Inhale strokes</span><span id="inhaleVal">8</span></label>
+<label><span>Inhale strokes</span><span id="inhaleVal">4</span></label>
 <div class="duration-controls">
 <button type="button" id="inhaleMinus" aria-label="Decrease inhale strokes">−</button>
 <input type="range" id="inhaleSlider" min="4" max="16" step="1" value="4" aria-label="Inhale strokes">
@@ -75,7 +76,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7dd3c0;outline-offse
 <small><span>4 strokes</span><span>16 strokes</span></small>
 </div>
 <div class="duration">
-<label><span>Exhale time</span><span id="exhaleVal">4 sec</span></label>
+<label><span>Exhale time</span><span id="exhaleVal">4</span></label>
 <div class="duration-controls">
 <button type="button" id="exhaleMinus" aria-label="Decrease exhale time">−</button>
 <input type="range" id="exhaleSlider" min="4" max="16" step="1" value="4" aria-label="Exhale time">
@@ -83,15 +84,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #7dd3c0;outline-offse
 </div>
 <small><span>4 sec</span><span>16 sec</span></small>
 </div>
-<div class="controls"><button id="startBtn">Start</button><button id="pauseBtn">Pause</button><button id="resetBtn">Reset</button></div>
+<div class="controls"><button type="button" id="startBtn">Start</button><button type="button" id="pauseBtn">Pause</button><button type="button" id="stopBtn">Stop</button><button type="button" id="resetBtn">Reset</button></div>
 <button id="soundBtn">🔊 Sound: On</button>
 </div>
-<div class="how"><h2>How to do it</h2><p>Sit tall, cross-legged, eyes closed. Keep the sniffs light, not forceful.</p><ul><li><b><span id="howInhale">8</span> equal sniffs in</b> through the nose, one after another, without exhaling. Change it with the Inhale slider.</li><li><b>1 long deep exhale</b> through nose or mouth — at least <span id="howExhale">4</span> seconds. The circle shrinks as you exhale. Change it with the Exhale slider.</li><li>That is 1 round. Rest with normal breathing if you need to.</li></ul></div>
+<div class="how"><h2>How to do it</h2><p>Sit tall, cross-legged, eyes closed. Keep the sniffs light, not forceful.</p><ul><li><b><span id="howInhale">4</span> equal sniffs in</b> through the nose, one after another, without exhaling. Change it with the Inhale slider.</li><li><b>1 long deep exhale</b> through nose or mouth — at least <span id="howExhale">4</span> seconds. The circle shrinks as you exhale. Change it with the Exhale slider.</li><li>That is 1 round. Rest with normal breathing if you need to.</li></ul></div>
 <p class="note">Stop if you feel dizzy, chest tightness, or breathless that does not settle. If you have asthma, blood pressure, heart or lung conditions, are pregnant, or have panic with breathwork, check with a clinician before practicing.</p>
 </div>
 <script>
 let durationMin=5, totalSec=300, remaining=300, stroke=0, round=0, running=false, phase='ready';
-let inhaleCount=8, exhaleSec=4;
+let inhaleCount=4, exhaleSec=4;
 let timer=null, audioCtx=null, soundOn=true, wakeLock=null, strokeTimeout=null, exhaleAnim=null;
 const circle=document.getElementById('circle'), countEl=document.getElementById('count'), countSmall=document.getElementById('countSmall'),
  phaseEl=document.getElementById('phase'), instEl=document.getElementById('instruction'),
@@ -148,10 +149,66 @@ function finish(){ clearInterval(timer); clearTimeout(strokeTimeout); stopExhale
 function scheduleNext(delay){ clearTimeout(strokeTimeout); strokeTimeout=setTimeout(()=>{ if(!running) return; nextStroke(); let d=(phase==='exhale')? exhaleSec*1000 : 1100; scheduleNext(d); }, delay); }
 function start(){ ensureAudio(); if(running) return; running=true; document.getElementById('startBtn').textContent='Running…'; requestWake(); if(phase==='ready'||phase==='done'){ stroke=0; nextStroke(); scheduleNext(1100); } else { scheduleNext(1100); } if(timer) clearInterval(timer); timer=setInterval(()=>{ tick(); },1000); }
 function pause(){ running=false; clearInterval(timer); clearTimeout(strokeTimeout); stopExhaleAnim(); document.getElementById('startBtn').textContent='Resume'; releaseWake(); phaseEl.textContent='Paused'; }
-function reset(){ pause(); totalSec=durationMin*60; remaining=totalSec; stroke=0; round=0; phase='ready'; circle.style.transition='transform .55s ease'; circle.style.transform='scale(1)'; countEl.textContent=inhaleCount; countSmall.textContent='STROKES'; phaseEl.textContent='Ready'; instEl.textContent='Tap Start. Use the lines below to set inhales and exhale time.'; document.getElementById('startBtn').textContent='Start'; updateUI(); }
+function stopSession(){
+  running=false;
+  clearInterval(timer);
+  clearTimeout(strokeTimeout);
+  stopExhaleAnim();
+  releaseWake();
+  timer=null;
+  strokeTimeout=null;
+  totalSec=durationMin*60;
+  remaining=totalSec;
+  stroke=0;
+  round=0;
+  phase='done';
+  circle.style.transition='transform .55s ease';
+  circle.style.transform='scale(1)';
+  countEl.textContent=inhaleCount;
+  countSmall.textContent='STROKES';
+  phaseEl.textContent='Stopped';
+  instEl.textContent='Session stopped. Tap Start to begin again.';
+  document.getElementById('startBtn').textContent='Start';
+  updateUI();
+}
+function resetSession(){
+  running=false;
+  clearInterval(timer);
+  clearTimeout(strokeTimeout);
+  stopExhaleAnim();
+  releaseWake();
+  timer=null;
+  strokeTimeout=null;
+  totalSec=durationMin*60;
+  remaining=totalSec;
+  stroke=0;
+  round=0;
+  phase='ready';
+  circle.style.transition='transform .55s ease';
+  circle.style.transform='scale(1)';
+  countEl.textContent=inhaleCount;
+  countSmall.textContent='STROKES';
+  phaseEl.textContent='Ready';
+  instEl.textContent='Tap Start. Use the lines below to set inhales and exhale time.';
+  document.getElementById('startBtn').textContent='Start';
+  updateUI();
+}
+function resetToDefaults(){
+  const durationSlider=document.getElementById('durationSlider');
+  const inhaleSlider=document.getElementById('inhaleSlider');
+  const exhaleSlider=document.getElementById('exhaleSlider');
+  durationSlider.value=5;
+  durationSlider.oninput();
+  inhaleSlider.value=4;
+  inhaleSlider.oninput();
+  exhaleSlider.value=4;
+  exhaleSlider.oninput();
+  resetSession();
+}
 document.getElementById('startBtn').onclick=start;
 document.getElementById('pauseBtn').onclick=pause;
-document.getElementById('resetBtn').onclick=reset;
+document.getElementById('stopBtn').onclick=stopSession;
+document.getElementById('resetBtn').onclick=resetToDefaults;
 document.getElementById('inhaleSlider').oninput=function(){ inhaleCount=parseInt(this.value); document.getElementById('inhaleVal').textContent=inhaleCount; document.getElementById('howInhale').textContent=inhaleCount; if(!running) countEl.textContent=inhaleCount; };
 document.getElementById('exhaleSlider').oninput=function(){ exhaleSec=parseFloat(this.value); document.getElementById('exhaleVal').textContent=exhaleSec+' sec'; document.getElementById('howExhale').textContent=exhaleSec; };
 function adjustRange(id,amount){
@@ -167,7 +224,7 @@ document.getElementById('soundBtn').onclick=function(){ soundOn=!soundOn; if(sou
 document.getElementById('durationSlider').oninput=function(){
   durationMin=parseInt(this.value);
   document.getElementById('durationVal').textContent=durationMin+' min';
-  reset();
+  resetSession();
 };
 function setDuration(minutes){
   const slider=document.getElementById('durationSlider');
@@ -175,7 +232,7 @@ function setDuration(minutes){
   slider.value=safeMinutes;
   durationMin=safeMinutes;
   document.getElementById('durationVal').textContent=safeMinutes+' min';
-  reset();
+  resetSession();
 }
 document.getElementById('durationMinus').onclick=function(){ setDuration(durationMin-1); };
 document.getElementById('durationPlus').onclick=function(){ setDuration(durationMin+1); };
